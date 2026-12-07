@@ -22,6 +22,7 @@ export const COMMANDS: Record<string, Command> = {
     summary: "the whole flow: detect, render the card, join the board",
     flags: [
       ["--no-publish", "stop after writing the card — nothing leaves your machine"],
+      ["--publish", "publish without a prompt, for scripts and CI (needed when nobody can be asked)"],
       ["--handle <name>", "GitHub handle (default: guessed from origin remote)"],
       ["--out <path>", "where to write the card (default: tokenchit.svg)"],
       ["--theme auto|light|dark", ""],
@@ -32,7 +33,7 @@ export const COMMANDS: Record<string, Command> = {
       "may have edited — then `sync`, then `publish`.\n\n" +
       "The last of those three uploads to a public board, so at a terminal it asks first and\n" +
       "declining still leaves you the card. Piped or scripted runs cannot be asked, so they\n" +
-      "publish as they always have: pass --no-publish to keep those local.\n\n" +
+      "stay local unless you pass --publish.\n\n" +
       "It is a composition, not a fourth implementation: each step is the command it is named\n" +
       "after, so running them separately does exactly the same work.",
   },
@@ -77,7 +78,9 @@ export const COMMANDS: Record<string, Command> = {
       "unverified row is rarely what anyone wants; in CI or a cron job, where nobody can read a\n" +
       "device code, it publishes unverified instead of hanging.\n\n" +
       "Daily totals and model names are sent. No prompt, no reply, no file path, no branch\n" +
-      "name — `--dry-run` prints the exact bytes so you can check that yourself.",
+      "name — `--dry-run` prints the exact bytes so you can check that yourself.\n\n" +
+      "The board is for people 18 and over. What is kept, why, and how to reach the grievance\n" +
+      `contact is in the privacy notice: ${DEFAULT_API}/privacy`,
   },
   recap: {
     summary: "year in review: heatmap, models, totals",
@@ -203,11 +206,15 @@ export const COMMANDS: Record<string, Command> = {
       "`git rm`, not something a CLI should do to your repository.\n\n" +
       "--export writes everything to JSON before deleting, which is worth doing: history that\n" +
       "retention has already taken from your logs cannot be rebuilt afterwards.\n\n" +
-      "A row published with --anonymous cannot be withdrawn this way. Nothing on the machine\n" +
-      "proves it was yours, which is the trade --anonymous makes.",
+      "A row published with --anonymous is withdrawn by proving the handle instead: run\n" +
+      "`tokenchit login` as that GitHub account, which claims the row, then `unpublish`. The\n" +
+      `grievance contact in ${DEFAULT_API}/privacy can also remove it on request.`,
   },
   logout: { summary: "forget this machine" },
-  whoami: { summary: "who this machine is signed in as" },
+  whoami: {
+    summary: "who this machine is signed in as",
+    flags: [["--export <path>", "save everything the board holds about you to a JSON file"]],
+  },
 };
 
 export const GROUPS: Array<[string, string[]]> = [
