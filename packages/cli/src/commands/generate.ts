@@ -3,7 +3,7 @@ import { resolveApi } from "../api.js";
 import { ask, interactive } from "../prompt.js";
 import { CONFIG_FILE, readConfig } from "../config.js";
 import { banner } from "../banner.js";
-import { bold, chip, dim, grey, rule, say, step, under, wordmark } from "../ui.js";
+import { bold, chip, dim, grey, link, rule, say, step, under, wordmark } from "../ui.js";
 import { init } from "./init.js";
 import { publish } from "./publish.js";
 import { sync } from "./sync.js";
@@ -89,14 +89,22 @@ export async function generate(argv: string[], version: string): Promise<number>
    * for a sign-in, but a sign-in prompt reads as "prove who you are", not as "this is about to
    * be published" — and declining it is an error path rather than an answer.
    *
-   * Gated on `interactive()` — a TTY, on both stdin and stderr, and not CI — so a pipe, a cron
-   * entry or a runner keeps exactly the behaviour it had. A prompt there is a hang, not a
-   * question. Anyone automating this already chose `generate` over `sync` deliberately.
+   * Gated on `interactive()` — a TTY, on both stdin and stderr, and not CI — because a prompt
+   * there is a hang, not a question.
+   *
+   * Without a terminal, publishing needs `--publish`. It used to happen by default, so a pipe,
+   * a cron entry, or a coding agent running `npx @tokenchit/cli generate` on someone's behalf
+   * put their usage on a public board with nobody ever saying yes. Consent under India's DPDP
+   * Act has to be a clear affirmative act, and "did not pass --no-publish" is not one. The
+   * flag is that act for a script, the same way `y` is at a terminal.
    */
+  const api = resolveApi(flag(argv, "--api"));
   if (interactive()) {
+    say(`  ${grey("Shown publicly: your handle, and daily totals by agent and model. 18+ only.")}`);
+    say(`  ${grey("Privacy notice:")} ${link(`${api}/privacy`)}`);
     /* No fallback string: `ask` renders one as "(N)" beside the question, which next to an
        explicit [y/N] reads as two different defaults. Empty input returns null and declines. */
-    const answer = await ask(`Publish to the public board at ${resolveApi(flag(argv, "--api"))}? [y/N]`);
+    const answer = await ask(`Publish to the public board at ${api}? [y/N]`);
     if (!/^y(es)?$/i.test(answer ?? "N")) {
       say();
       say(`  ${bold("Kept local.")} ${grey("The card is written and nothing was uploaded.")}`);
@@ -104,6 +112,11 @@ export async function generate(argv: string[], version: string): Promise<number>
       say();
       return 0;
     }
+  } else if (!has(argv, "--publish") && !has(argv, "--dry-run")) {
+    say(`  ${bold("Kept local.")} ${grey("Nobody was here to agree to publishing, so nothing was uploaded.")}`);
+    say(`  ${grey("To publish from a script, pass")} ${bold("--publish")}${grey(". Privacy notice:")} ${link(`${api}/privacy`)}`);
+    say();
+    return 0;
   }
 
   const published = await publish(argv, version);

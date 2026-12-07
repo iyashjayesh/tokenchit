@@ -211,9 +211,10 @@ test("no page claims that generate cannot publish", async () => {
    * on the tool pages "`publish` ... is the only one that does".
    *
    * Both are true at a terminal and false everywhere else. `generate` ends by calling
-   * `publish`; the confirmation is gated on `interactive()`, so a pipe, a cron job or a CI
-   * step uploads without asking. A reader who took the site at its word and put bare
-   * `generate` in a workflow published their usage believing it could not.
+   * `publish`; the confirmation was gated on `interactive()`, so a pipe, a cron job or a CI
+   * step uploaded without asking. A reader who took the site at its word and put bare
+   * `generate` in a workflow published their usage believing it could not. (It now needs
+   * `--publish` there, but `generate` is still a command that can publish.)
    *
    * Phrases, not semantics — a regex cannot read. These are the exact shapes that were
    * wrong, so reintroducing any of them fails here.
@@ -242,7 +243,7 @@ test("no page claims that generate cannot publish", async () => {
   assert.deepEqual(
     offenders,
     [],
-    "scope the guarantee to --no-publish; bare generate publishes in CI",
+    "scope the guarantee to --no-publish; bare generate can publish",
   );
 });
 

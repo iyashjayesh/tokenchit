@@ -46,6 +46,7 @@ file contents, and no paths — not hashed, not truncated, absent.
 ```
 tokenchit generate        init if needed, then sync, then offer the board
   --no-publish             stop after writing the card; nothing leaves your machine
+  --publish                publish without asking — needed in scripts and CI
   --handle <name>          GitHub handle (default: guessed from your origin remote)
   --out <path>             default: tokenchit.svg
   --theme auto|light|dark
@@ -123,6 +124,14 @@ holds, and signs this machine out — the profile page, the hosted card and the 
 with it. `--export <path>` writes the lot to JSON first, which is worth doing: history that
 retention has already taken from your logs cannot be rebuilt afterwards.
 
+`tokenchit whoami --export <path>` writes the same JSON without deleting anything, if you only
+want to see what the board holds.
+
+A row someone else published under your handle with `--anonymous` is removed by signing in as
+that GitHub account — `tokenchit login` claims the row and hides its figures — and then running
+`unpublish`. Or ask the grievance contact listed in the [privacy
+notice](https://tokenchit.app/privacy).
+
 `tokenchit logout` now revokes the key with the server rather than only deleting the local
 copy, so a key that reached a CI log or a synced dotfile stops working.
 
@@ -137,8 +146,11 @@ code path that sends anything, and `generate` reaches it by ending with a call t
 
 So `generate` is the one command that can upload, and it asks before it does. At a terminal
 it names the board and waits for a `y`; anything else keeps the card and stops. A piped or
-scripted run has no one to ask, so it publishes as it always has — `--no-publish` is the way
-to keep those local, and it returns before any network code is even loaded.
+scripted run has no one to ask, so it keeps the card and stops unless you pass `--publish`.
+`--no-publish` returns before any network code is even loaded.
+
+The board is for people 18 and over. What it keeps and how to reach the grievance contact is
+in the [privacy notice](https://tokenchit.app/privacy).
 
 There is deliberately no config switch for this: `.tokenchit.json` is a committed file, and a
 committed file must never be able to cause a network call on someone else's machine.

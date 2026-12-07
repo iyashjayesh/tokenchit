@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { SectionHeading } from "@/components/section-heading";
 import { PRIVACY_TESTS } from "@/lib/sample-data";
 import styles from "./privacy.module.css";
@@ -14,7 +16,9 @@ export function Privacy() {
       <p className={styles.intro}>
         Not a policy page. These are real tests in{" "}
         <span className={styles.strong}>packages/cli/test/privacy.test.js</span>, run on every
-        push. Each one fails if the guarantee it names stops holding.
+        push. Each one fails if the guarantee it names stops holding. What the board keeps when
+        you publish, and how to remove it, is in the{" "}
+        <Link className={styles.strong} href="/privacy">privacy notice</Link>.
       </p>
 
       <div className={styles.panel}>

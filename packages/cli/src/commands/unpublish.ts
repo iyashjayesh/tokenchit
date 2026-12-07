@@ -25,8 +25,9 @@ export async function unpublish(argv: string[]): Promise<number> {
 
   if (!auth) {
     fail("Not signed in, so there is no row to remove.");
-    say(dim("  A row published with --anonymous cannot be withdrawn from here: nothing on"));
-    say(dim("  this machine proves it was yours. Open an issue and we will remove it."));
+    say(dim("  To remove a row published with --anonymous, prove the handle is yours:"));
+    say(dim("  `tokenchit login` as that GitHub account claims the row, then run unpublish."));
+    say(dim(`  Or ask the grievance contact listed at ${api}/privacy.`));
     return 1;
   }
 

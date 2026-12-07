@@ -119,6 +119,11 @@ export async function publish(argv: string[], version: string): Promise<number> 
     return 0;
   }
 
+  /* The notice India's DPDP Act asks for before collection: what becomes public, and where the
+     rest is written down. Printed on every publish rather than once, because a cron entry's
+     log is the only place a scheduled run says anything at all. */
+  say(dim(`  publishing your handle and daily totals publicly · 18+ only · ${api}/privacy`));
+
   const sending = spin(
     `publishing ${payload.days.length} days · ${formatTokens(stats.tokens)} tokens…`,
   );

@@ -123,7 +123,7 @@ async function main(): Promise<number> {
     case "logout":
       return logout();
     case "whoami":
-      return whoami();
+      return whoami(argv);
     case "unpublish":
       return unpublish(argv);
     default:

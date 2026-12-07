@@ -131,23 +131,40 @@ test("generate --dry-run writes nothing at all", async () => {
   assert.equal(await fingerprint(FIXTURE_HOME), beforeHome, "nor to the agent sources");
 });
 
-test("a non-interactive generate still goes straight to publish", async () => {
+test("a non-interactive generate without --publish stays local", async () => {
   /*
-   * The compatibility guarantee, stated as a test.
+   * Consent, stated as a test.
    *
-   * Every scheduled `generate` in a cron job or an Actions step depends on this. It reaches
-   * publish — which here means it fails against the dead port — rather than stopping at a
-   * question nobody can answer, which is what a prompt without the TTY gate would have done
-   * to all of them at once.
+   * A pipe, a cron entry or a coding agent running `generate` for someone has nobody to say
+   * yes, and publishing by default there put rows on the board that nobody agreed to. It
+   * must neither hang on a prompt nor upload: it keeps the card and says how to opt in.
    */
   const box = await sandbox();
-  const result = await generate([], box).catch((e) => e);
+  const { stdout, stderr } = await generate([], box);
+  const out = `${stdout}${stderr}`;
+
+  assert.doesNotMatch(out, /\[y\/N\]/, "a pipe has nobody to ask");
+  assert.match(out, /Kept local/);
+  assert.match(out, /--publish/, "it must say how to opt in");
+  assert.doesNotMatch(
+    out,
+    /publishing your handle|ECONNREFUSED|could not reach/i,
+    "it must not reach the publish step",
+  );
+});
+
+test("a non-interactive generate --publish goes straight to publish", async () => {
+  /* The opt-in for scheduled runs. It reaches publish — which here means it fails against
+     the dead port — rather than stopping at a question nobody can answer. */
+  const box = await sandbox();
+  const result = await generate(["--publish"], box).catch((e) => e);
   const out = `${result.stdout ?? ""}${result.stderr ?? ""}`;
 
   assert.doesNotMatch(out, /\[y\/N\]/, "a pipe has nobody to ask");
+  assert.doesNotMatch(out, /Kept local/);
   assert.match(
     out,
-    /publish|ECONNREFUSED|127\.0\.0\.1:9|could not reach/i,
+    /publishing your handle|ECONNREFUSED|127\.0\.0\.1:9|could not reach/i,
     "it must reach the publish step, not return early",
   );
 });

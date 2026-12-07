@@ -48,3 +48,13 @@ export function openGraphFor({
     url: `${SITE_URL}${path}`,
   };
 }
+
+/**
+ * The grievance contact India's DPDP Act requires a Data Fiduciary to publish (Section 8(10)):
+ * the person who answers requests to see, correct or erase data, and complaints about how it
+ * is handled. Shown on /privacy and named by the CLI, so there is one place to change it.
+ */
+export const PRIVACY_CONTACT = {
+  name: "Yash Chauhan",
+  email: "iyashjayesh@gmail.com",
+} as const;

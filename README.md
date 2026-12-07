@@ -61,8 +61,9 @@ sends daily totals by agent and model and your handle — never prompts, replies
 — and `tokenchit unpublish` takes all of it back.
 
 Dropping `--no-publish` runs the same thing at the end of `generate`. At a terminal it names
-the board and waits for a `y` first; a piped or scripted run has nobody to ask, so it
-publishes — which is why `--no-publish` is what this page leads with.
+the board and waits for a `y` first; a piped or scripted run has nobody to ask, so it stays
+local unless you pass `--publish`. The board is for people 18 and over — the [privacy
+notice](https://tokenchit.app/privacy) says what it keeps and how to reach us.
 
 ### Put it in your README
 
@@ -119,6 +120,7 @@ rates. Most agent usage runs under a subscription. See [`docs/internals.md`](./d
 ```
 tokenchit generate       detect agents, write the card, join the board
   --no-publish           stop after the card
+  --publish              publish without asking (scripts and CI)
 
 tokenchit init           detect agents, write .tokenchit.json
 tokenchit sync           read your logs, show your stats, write the card
@@ -129,6 +131,8 @@ tokenchit schedule       print a cron or launchd entry; installs nothing
 tokenchit login          prove your GitHub handle (device flow, no password)
 tokenchit logout         forget this machine
 tokenchit whoami         who this machine is signed in as
+  --export <path>        save everything the board holds about you
+tokenchit unpublish      remove your row and every figure the board holds
 ```
 
 ### Moving your history between machines
@@ -242,8 +246,17 @@ names, and your handle — never prompts, replies, file paths, branch names, or 
 names. `--dry-run` prints the exact bytes so you can check rather than take our word.
 
 `generate` ends by calling `publish`, so it is the one other command that can upload. At a
-terminal it names the board and waits for a `y`; a piped or scripted run has nobody to ask and
-publishes as it always has. `generate --no-publish` returns before any of that.
+terminal it names the board and waits for a `y`; a piped or scripted run has nobody to ask, so
+it publishes only with `--publish`. `generate --no-publish` returns before any of that.
+
+What the board stores once you publish, how long it keeps it, and how to see, correct or
+delete it is in the [privacy notice](https://tokenchit.app/privacy), written for India's
+Digital Personal Data Protection Act, 2023. `tokenchit whoami --export <path>` saves a copy of
+everything held about you; `tokenchit unpublish` deletes it. A row someone else published
+under your handle is removed by signing in as that account (`tokenchit login`, which claims
+the row and hides its figures) and then running `unpublish`. Anything else goes to the
+grievance contact, Yash Chauhan, at iyashjayesh@gmail.com. Security problems: see
+[SECURITY.md](./SECURITY.md).
 
 Five tests in `packages/cli/test/privacy.test.js` enforce this on every push, including one
 that fails if any file outside `net.ts` can open a socket — across the CLI, the core engine
