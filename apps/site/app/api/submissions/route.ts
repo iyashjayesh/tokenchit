@@ -5,6 +5,7 @@ import { reviewReason, validatePayload, type Payload } from "@tokenchit/core";
 import { userFromRequest } from "@/lib/auth";
 import { DEFAULT_WINDOW, isWindow } from "@/lib/board";
 import { readBoard } from "@/lib/board-query";
+import { refreshCard } from "@/lib/card-cache";
 import { transaction } from "@/lib/db";
 import {
   clientIp,
@@ -222,6 +223,9 @@ export async function POST(req: Request) {
 
       return { submissionId: subRows[0]!.id, tier: user.tier, review, dropped };
     });
+
+    // After the commit, so the re-rendered card reads the new rows.
+    await refreshCard(handle);
 
     return NextResponse.json(
       {
