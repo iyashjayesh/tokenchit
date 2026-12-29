@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { userFromRequest } from "@/lib/auth";
+import { purgeCard } from "@/lib/card-cache";
 import { pool } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -79,6 +80,9 @@ export async function DELETE(req: Request) {
   }
 
   await pool.query("DELETE FROM users WHERE id = $1", [user.id]);
+  // The comment above promises the card endpoint goes with the row; its edge-cached copy
+  // would otherwise keep serving the deleted figures for hours.
+  await purgeCard(user.handle);
 
   return NextResponse.json({ ok: true, deleted: user.handle });
 }

@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 
 import { avatarDataUri } from "@/lib/avatar";
+import { purgeCard, refreshCard } from "@/lib/card-cache";
 import { transaction } from "@/lib/db";
 import { clientIp, hit, limitHeaders, LIMITS } from "@/lib/rate-limit";
 
@@ -154,6 +155,11 @@ export async function POST(req: Request) {
      * The CLI stores what comes back and reads it off disk forever after.
      */
     const avatar = await avatarDataUri(String(ghUser.id));
+
+    /* Verification changes the card either way: it gains the GitHub avatar, and a taken-over
+       handle's inherited figures were just held back, which the cached copy must not keep
+       showing behind the new verified tier. */
+    await (result.takenOver ? purgeCard : refreshCard)(ghUser.login);
 
     return NextResponse.json({
       ok: true,

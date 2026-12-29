@@ -8,6 +8,7 @@ import {
 } from "@tokenchit/core";
 import { DEFAULT_WINDOW } from "@/lib/board";
 import { avatarDataUri } from "@/lib/avatar";
+import { cardTag } from "@/lib/card-cache";
 import { cardFigures, EMPTY_FIGURES } from "@/lib/card-figures";
 import { readProfile } from "@/lib/profile";
 
@@ -119,6 +120,9 @@ export async function GET(
     headers: {
       "Content-Type": "image/svg+xml; charset=utf-8",
       "Cache-Control": cache,
+      // Lets a publish clear this handle's cached card instead of waiting hours for it to
+      // expire - see lib/card-cache.ts.
+      "Vercel-Cache-Tag": cardTag(handle),
       "X-Content-Type-Options": "nosniff",
     },
   });
