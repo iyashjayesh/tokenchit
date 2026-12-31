@@ -22,15 +22,16 @@ export function Setup() {
 
       {/* Scoped to the command this page shows, which is the only thing it can promise.
           This used to say publishing was "never a side effect of one you have already run" —
-          true at a terminal, false in a pipe. `generate` ends by calling `publish`, and the
-          confirmation that makes it a choice is gated on `interactive()`. */}
+          true at a terminal, false in a pipe. `generate` ends by calling `publish`, which asks
+          at a terminal and needs `--publish` without one. */}
       <p className={styles.intro}>
         Everything below the first command is optional. Reading your logs and rendering a card
         happen entirely on your machine, and{" "}
         <span className={styles.strong}>--no-publish</span> guarantees that is all that
         happens. Bare <span className={styles.strong}>generate</span> finishes by publishing:
-        at a terminal it asks first, but a script or a CI job has nobody to ask, so it
-        uploads. Keep the flag and the choice stays yours.
+        at a terminal it asks first, and a script or a CI job uploads only when given{" "}
+        <span className={styles.strong}>--publish</span>. Keep the flag and the choice stays
+        yours.
       </p>
 
       <div className={styles.paths}>

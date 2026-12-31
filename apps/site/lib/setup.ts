@@ -65,14 +65,15 @@ export const FREE_LINE = "Free and MIT · Node.js 22+ · Local stats need no acc
  * half is checkable — the `--no-publish` path imports no networking module and the payload's
  * fields are pinned by `packages/cli/test/privacy.test.js` — but the previous wording went on
  * to say publishing was "a separate command", which is true at a terminal and false in a
- * pipe. Bare `generate` ends by calling `publish`; the confirmation that makes it a choice is
- * gated on `interactive()`, and a script has nobody to ask.
+ * pipe. Bare `generate` ends by calling `publish`: at a terminal it asks, and a script has
+ * nobody to ask, so there it needs `--publish`.
  *
  * So the guarantee attaches to the flag, not to the command name.
  */
 export const NETWORK_LINE =
   "This command sends nothing: --no-publish returns before any networking code loads. Bare " +
-  "generate ends by publishing — at a terminal it asks first, in a script or CI it does not. " +
+  "generate ends by offering to publish — at a terminal it asks first, and in a script or CI " +
+  "it publishes only with --publish. " +
   "Publishing sends daily totals by agent and model, plus your handle, and never prompts, " +
   "replies or file paths.";
 
@@ -83,8 +84,8 @@ export const NETWORK_LINE =
  * the tool pages, so it says "the command shown" rather than pointing up or down at it.
  */
 export const PUBLISH_NOTE =
-  "The command shown cannot publish. Bare generate can, and in a script or CI it does so " +
-  "without asking, so keep the flag for a guaranteed local run.";
+  "The command shown cannot publish. Bare generate can: it asks at a terminal, and in a " +
+  "script or CI it needs --publish. Keep the flag for a guaranteed local run.";
 
 export type Step = {
   verb: string;

@@ -23,6 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: SITE_URL, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE_URL}/board`, changeFrequency: "daily", priority: 0.8 },
+    { url: `${SITE_URL}/privacy`, changeFrequency: "yearly", priority: 0.3 },
     /* Ranked above profiles and below the board: these are the pages someone searching for
        "claude code token usage" should land on, and there are three of them rather than
        thirty-four. */

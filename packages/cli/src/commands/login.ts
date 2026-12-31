@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { writeFile } from "node:fs/promises";
 
 import { resolveApi } from "../api.js";
 import { flag } from "../args.js";
@@ -282,11 +283,27 @@ export async function logout(): Promise<number> {
   return 0;
 }
 
-export async function whoami(): Promise<number> {
+export async function whoami(argv: string[] = []): Promise<number> {
   const auth = await readAuth();
   if (!auth) {
     say("Not signed in. Run `tokenchit login`.");
     return 1;
+  }
+
+  /* The right to see what is held, without having to delete it to find out. `unpublish
+     --export` was the only way to get this file, so asking "what do you have on me?" meant
+     starting the deletion and backing out at the prompt. */
+  const out = flag(argv, "--export");
+  if (out) {
+    const res = await authed(`${auth.api}/api/me`, auth.token);
+    if (!res.ok) {
+      fail(`could not export your data (${res.status || "no response"})`);
+      return 1;
+    }
+    // 0600, like `unpublish --export` and `ledger --export`: a copy of a whole usage history.
+    await writeFile(out, `${JSON.stringify(res.body, null, 2)}\n`, { encoding: "utf8", mode: 0o600 });
+    say(`${green("✓")} wrote ${bold(out)} ${dim("— everything the board holds about you")}`);
+    return 0;
   }
 
   const line = `@${auth.handle} ${dim(`· ${auth.api} · since ${auth.createdAt.slice(0, 10)}`)}`;

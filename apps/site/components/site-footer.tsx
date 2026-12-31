@@ -5,6 +5,7 @@ const LINKS = [
   { label: "github.com/iyashjayesh/tokenchit", href: "https://github.com/iyashjayesh/tokenchit" },
   { label: `npm / ${CLI_PACKAGE}`, href: NPM_URL },
   { label: "the board", href: "/board" },
+  { label: "privacy", href: "/privacy" },
 ];
 
 export function SiteFooter() {
