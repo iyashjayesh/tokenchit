@@ -14,19 +14,19 @@
   "dependencies": {
     "@tokenchit/core": "*",
     "@vercel/functions": "^4.0.8",
-    "next": "16.3.6",
-    "pg": "^8.23.0",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
+    "next": "16.5.3",
+    "pg": "^8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "server-only": "^0.0.1"
   },
   "devDependencies": {
-    "@types/node": "^26.6.3",
+    "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.3.6",
-    "typescript": "^7"
+    "eslint-config-next": "16.5.3",
+    "typescript": "^7.1.2"
   }
 }
